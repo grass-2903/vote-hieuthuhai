@@ -8,6 +8,11 @@ on:
     - cron: '5 * * * *'
     - cron: '20 * * * *'
   workflow_dispatch:
+    inputs:
+      tu_dong:
+        description: Do hen-gio goi, bo qua neu gio nay da cap nhat
+        type: boolean
+        default: false
   push:
     branches: [main]
 permissions:
@@ -39,7 +44,7 @@ jobs:
         if: steps.han.outputs.chay
         env:
           TRANG: ${{ steps.pages.outputs.base_url }}
-          LOAI: ${{ github.event_name }}
+          LOAI: ${{ inputs.tu_dong && 'schedule' || github.event_name }}
         run: |
           cu=$(curl -fsS -m 30 "$TRANG/data.js?t=$(date +%s)" | grep -oE '"luc":[0-9]+' | head -1 | cut -d: -f2 || true)
           cho=$(bash cho-gio.sh "$(date +%s)" "${cu:-0}" "$LOAI")

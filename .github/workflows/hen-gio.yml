@@ -1,0 +1,39 @@
+name: Hen gio
+# Lịch "schedule" của GitHub không đáng tin, nên workflow này tự nối tiếp:
+# chờ tới đầu giờ -> gọi "Cap nhat vote" -> gọi lại chính nó cho giờ sau.
+# Môi trường "hen-gio" có wait timer 25 phút (chờ mà không chiếm máy chạy).
+on:
+  workflow_dispatch:
+    inputs:
+      ngay:
+        description: Chay ngay, khong cho (dung de khoi dong chuoi)
+        type: boolean
+        default: false
+  schedule:
+    - cron: '27 * * * *' # nối lại chuỗi nếu bị đứt
+permissions:
+  actions: write
+concurrency:
+  group: hen-gio # luôn chỉ có một chuỗi
+  cancel-in-progress: false
+jobs:
+  hen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    environment: ${{ inputs.ngay && 'chay-ngay' || 'hen-gio' }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NGAY: ${{ inputs.ngay }}
+    steps:
+      - name: Cho toi dau gio
+        run: |
+          con=$((3600 - $(date +%s) % 3600))
+          if [ "$NGAY" != true ] && [ "$con" -le 2400 ]; then echo "cho $con giay"; sleep $((con + 2)); fi
+      - name: Goi cap nhat
+        run: for i in 1 2 3; do gh workflow run cap-nhat.yml -f tu_dong=true && exit 0; sleep 10; done; exit 1
+      - name: Hen gio sau
+        if: always()
+        run: |
+          if [ "$(date +%s)" -ge $((1799600400 + 3600)) ]; then echo "Da dong vote, dung chuoi"; exit 0; fi
+          for i in 1 2 3 4 5; do gh workflow run hen-gio.yml && exit 0; sleep 15; done; exit 1
