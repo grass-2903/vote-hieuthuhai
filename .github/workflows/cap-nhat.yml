@@ -1,7 +1,12 @@
 name: Cap nhat vote
 on:
   schedule:
-    - cron: '7 * * * *' # mỗi giờ một lần, phút thứ 7
+    # Khởi động trước giờ rồi chờ đúng đầu giờ (GitHub hay chạy trễ);
+    # phút 5 và 20 là dự phòng, tự bỏ qua nếu giờ đó đã cập nhật.
+    - cron: '35 * * * *'
+    - cron: '50 * * * *'
+    - cron: '5 * * * *'
+    - cron: '20 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,7 +20,7 @@ concurrency:
 jobs:
   dang:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -29,12 +34,23 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
         if: steps.han.outputs.chay
+      - id: gio
+        name: Cho dung dau gio
+        if: steps.han.outputs.chay
+        env:
+          TRANG: ${{ steps.pages.outputs.base_url }}
+          LOAI: ${{ github.event_name }}
+        run: |
+          cu=$(curl -fsS -m 30 "$TRANG/data.js?t=$(date +%s)" | grep -oE '"luc":[0-9]+' | head -1 | cut -d: -f2 || true)
+          cho=$(bash cho-gio.sh "$(date +%s)" "${cu:-0}" "$LOAI")
+          echo "Lan truoc: ${cu:-chua co}; cho: $cho"
+          if [ "$cho" != bo-qua ]; then sleep "$cho"; echo "chay=1" >> "$GITHUB_OUTPUT"; fi
       - run: bash tao-du-lieu.sh _site "${{ steps.pages.outputs.base_url }}"
-        if: steps.han.outputs.chay
+        if: steps.gio.outputs.chay
       - uses: actions/upload-pages-artifact@v3
-        if: steps.han.outputs.chay
+        if: steps.gio.outputs.chay
         with:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
-        if: steps.han.outputs.chay
+        if: steps.gio.outputs.chay

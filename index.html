@@ -37,7 +37,7 @@ footer{margin-top:24px}
 <a class="nut" href="https://starawards.1vote.vn/">Vào trang vote</a>
 <p id="bao" role="status" hidden></p>
 <div id="ds"></div>
-<footer class="phu">Trang do fan làm, không phải trang chính thức. Số liệu lấy từ starawards.1vote.vn, khoảng mỗi giờ một lần. Cổng vote đóng lúc 17:00 ngày 10/01/2027.</footer>
+<footer class="phu">Trang do fan làm, không phải trang chính thức. Số liệu lấy từ starawards.1vote.vn, cập nhật vào đầu mỗi giờ (21:00, 22:00…). Cổng vote đóng lúc 17:00 ngày 10/01/2027.</footer>
 </main>
 <script>
 const MUC = [
@@ -61,9 +61,9 @@ function ve() {
   const d = window.DATA, bao = [];
   const gio = new Date(d.luc * 1000).toLocaleString('vi-VN', {
     timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
-  $('luc').textContent = 'Cập nhật lúc ' + gio;
+  $('luc').textContent = 'Số vote lúc ' + gio + ', cập nhật vào đầu mỗi giờ';
   const bayGio = Date.now() / 1000;
-  if (bayGio < DONG && bayGio - d.luc > 3 * 3600) $('luc').textContent += '. Số liệu đang bị trễ, hãy xem trang vote để có số mới nhất.';
+  if (bayGio < DONG && bayGio - d.luc > 90 * 60) $('luc').textContent += '. Số liệu đang bị trễ, hãy xem trang vote để có số mới nhất.';
 
   const khung = document.createDocumentFragment();
   for (const [ev, id, ten, phanTram] of MUC) {
@@ -108,7 +108,7 @@ async function capNhat() {
   catch { if (!window.DATA) $('luc').textContent = 'Chưa tải được số vote. Hãy thử mở lại trang.'; }
 }
 capNhat();
-setInterval(capNhat, 10 * 60 * 1000);
+setInterval(capNhat, 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) capNhat(); });
 </script>
 </body>
