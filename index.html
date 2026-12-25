@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vote HIEUTHUHAI tại Star Awards</title>
+<style>
+:root{color-scheme:light dark;--nen:#f6f7f9;--the:#fff;--chu:#1d2330;--phu:#596274;--vien:#dfe3ea;--toi:#fff1c9;--do:#b3261e;--doNen:#fde8e6;--xanh:#17703a}
+@media (prefers-color-scheme:dark){:root{--nen:#14171d;--the:#1d2129;--chu:#eceff4;--phu:#a5aebd;--vien:#323844;--toi:#4a3d12;--do:#ffb4ab;--doNen:#4d1f1b;--xanh:#7fd99c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:auto;padding:24px 16px 40px}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+h2{font-size:18px;line-height:1.3;margin:0}
+p{margin:0}
+.phu{color:var(--phu);font-size:14px}
+#bao{margin-top:16px;padding:12px 14px;border-radius:8px;background:var(--doNen);color:var(--do);font-weight:600}
+#ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px;margin-top:20px;align-items:start}
+section{background:var(--the);border:1px solid var(--vien);border-radius:8px;padding:16px}
+.hang{font-size:28px;font-weight:700;margin-top:8px;line-height:1.2}
+.hang small{font-size:16px;font-weight:500}
+.xuong{color:var(--do);font-weight:600}.len{color:var(--xanh);font-weight:600}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+th,td{padding:7px 6px;border-top:1px solid var(--vien);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{font-size:13px;color:var(--phu);font-weight:600;white-space:nowrap}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.toi td{background:var(--toi);font-weight:600}
+.nut{display:inline-block;margin-top:14px;padding:10px 18px;border-radius:8px;background:var(--chu);color:var(--nen);font-weight:600;text-decoration:none}
+footer{margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>Vote HIEUTHUHAI tại Star Awards</h1>
+<p class="phu" id="luc">Đang tải số vote…</p>
+<a class="nut" href="https://starawards.1vote.vn/">Vào trang vote</a>
+<p id="bao" role="status" hidden></p>
+<div id="ds"></div>
+<footer class="phu">Trang do fan làm, không phải trang chính thức. Số liệu lấy từ starawards.1vote.vn, khoảng mỗi giờ một lần. Cổng vote đóng lúc 17:00 ngày 10/01/2027.</footer>
+</main>
+<script>
+const MUC = [
+  ['EVENT_4A60G', '64e8', 'Male Singer of the Year', 40],
+  ['EVENT_bGiw3', 'jTCf', 'Album of the Year', 40],
+  ['EVENT_Mhs1E', '7sZM', 'Song of the Year', 40],
+  ['EVENT_quilX', 'brzD', 'International Fashion Moment of the Year', 100],
+];
+const DONG = 1799600400;
+const so = n => Number(n).toLocaleString('vi-VN');
+const $ = id => document.getElementById(id);
+function the(ten, chu, lop) {
+  const e = document.createElement(ten);
+  if (chu != null) e.textContent = chu;
+  if (lop) e.className = lop;
+  return e;
+}
+const bang = (d, ev) => d ? [...d.muc[ev].data.items].sort((a, b) => a.rank - b.rank) : [];
+
+function ve() {
+  const d = window.DATA, bao = [];
+  const gio = new Date(d.luc * 1000).toLocaleString('vi-VN', {
+    timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+  $('luc').textContent = 'Cập nhật lúc ' + gio;
+  const bayGio = Date.now() / 1000;
+  if (bayGio < DONG && bayGio - d.luc > 3 * 3600) $('luc').textContent += '. Số liệu đang bị trễ, hãy xem trang vote để có số mới nhất.';
+
+  const khung = document.createDocumentFragment();
+  for (const [ev, id, ten, phanTram] of MUC) {
+    const ds = bang(d, ev), vt = ds.findIndex(x => x.candidateId === id), toi = ds[vt];
+    const cu = bang(window.PREV, ev).find(x => x.candidateId === id);
+    const s = the('section');
+    s.append(the('h2', ten), the('p', `Vote chiếm ${phanTram}% tổng điểm`, 'phu'));
+    const h = the('p', `Hạng ${toi.rank} `, 'hang');
+    h.append(the('small', so(toi.totalVotes) + ' vote'));
+    s.append(h);
+    if (cu && toi.rank > cu.rank) {
+      s.append(the('p', `Rớt từ hạng ${cu.rank} so với lần cập nhật trước`, 'xuong'));
+      bao.push(`${ten} rớt từ hạng ${cu.rank} xuống ${toi.rank}`);
+    } else if (cu && toi.rank < cu.rank) s.append(the('p', `Lên từ hạng ${cu.rank} so với lần cập nhật trước`, 'len'));
+    const tren = ds[vt - 1], duoi = ds[vt + 1];
+    if (tren) s.append(the('p', `Kém ${tren.name}: ${so(tren.totalVotes - toi.totalVotes)} vote`));
+    if (duoi) s.append(the('p', `Hơn ${duoi.name}: ${so(toi.totalVotes - duoi.totalVotes)} vote`));
+
+    const t = the('table'), dau = the('tr');
+    dau.append(the('th', 'Hạng'), the('th', 'Đề cử'), the('th', 'Vote', 'n'), the('th', '24h qua', 'n'));
+    t.append(dau);
+    // Top 5; nếu HIEUTHUHAI ngoài top 5 thì thêm dòng của HIEUTHUHAI
+    for (const x of ds.filter((x, i) => i < 5 || x.candidateId === id)) {
+      const r = the('tr', null, x.candidateId === id ? 'toi' : '');
+      r.append(the('td', x.rank), the('td', x.name), the('td', so(x.totalVotes), 'n'), the('td', '+' + so(x.votesLast24h), 'n'));
+      t.append(r);
+    }
+    s.append(t);
+    khung.append(s);
+  }
+  $('ds').replaceChildren(khung);
+  $('bao').hidden = !bao.length;
+  $('bao').textContent = 'Rớt hạng: ' + bao.join('; ');
+}
+const nap = f => new Promise((ok, loi) => {
+  const s = document.createElement('script');
+  s.src = f + '?t=' + Date.now(); s.onload = ok; s.onerror = loi;
+  document.head.append(s);
+});
+async function capNhat() {
+  try { await nap('prev.js').catch(() => {}); await nap('data.js'); ve(); }
+  catch { if (!window.DATA) $('luc').textContent = 'Chưa tải được số vote. Hãy thử mở lại trang.'; }
+}
+capNhat();
+setInterval(capNhat, 10 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) capNhat(); });
+</script>
+</body>
+</html>

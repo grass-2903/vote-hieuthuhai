@@ -1,0 +1,40 @@
+name: Cap nhat vote
+on:
+  schedule:
+    - cron: '7 * * * *' # mỗi giờ một lần, phút thứ 7
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  dang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: han
+        name: Con trong thoi gian vote (them 6 gio de chot ket qua)
+        run: |
+          if [ "$(date +%s)" -lt $((1799600400 + 21600)) ]; then echo "chay=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.han.outputs.chay
+      - id: pages
+        uses: actions/configure-pages@v5
+        if: steps.han.outputs.chay
+      - run: bash tao-du-lieu.sh _site "${{ steps.pages.outputs.base_url }}"
+        if: steps.han.outputs.chay
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.han.outputs.chay
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+        if: steps.han.outputs.chay
